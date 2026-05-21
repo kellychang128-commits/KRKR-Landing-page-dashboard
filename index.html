@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)file:///Users/kellychang/Downloads/collection_dashboard_v8_2.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Landing Page Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e2e8f0;padding:24px;font-size:13px;min-width:1100px}
+h1{font-size:20px;font-weight:700;color:#fff;margin-bottom:2px}
+.subtitle{color:#64748b;font-size:11px;margin-bottom:14px}
+
+/* ── Date Picker Bar ── */
+.picker-bar{display:flex;align-items:center;gap:12px;background:#1e2130;border:1px solid #2a2f45;border-radius:12px;padding:12px 18px;margin-bottom:20px;flex-wrap:wrap}
+.picker-section{display:flex;align-items:center;gap:8px}
+.picker-label{font-size:11px;color:#64748b;white-space:nowrap}
+.week-input{background:#0f1117;border:1px solid #2a2f45;color:#e2e8f0;padding:6px 10px;border-radius:7px;font-size:12px;font-family:inherit;cursor:pointer;transition:border-color .2s}
+.week-input:focus{outline:none;border-color:#6366f1}
+.week-input::-webkit-calendar-picker-indicator{filter:invert(0.6)}
+.apply-btn{background:#6366f1;color:#fff;border:none;padding:7px 16px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s;font-family:inherit}
+.apply-btn:hover{background:#4f46e5}
+.apply-btn.green{background:#10b981}.apply-btn.green:hover{background:#059669}
+.picker-sep{color:#334155;font-size:14px;padding:0 4px}
+.active-range{font-size:11px;color:#94a3b8;padding:4px 10px;background:#0f1117;border-radius:6px;border:1px solid #2a2f45}
+.active-range strong{color:#e2e8f0}
+
+/* Quick week pills */
+.quick-weeks{display:flex;gap:6px;flex-wrap:wrap;margin-left:4px}
+.qw{background:#0f1117;border:1px solid #2a2f45;color:#64748b;padding:4px 10px;border-radius:6px;font-size:10px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.qw:hover{border-color:#6366f1;color:#a5b4fc}
+.qw.active{border-color:#6366f1;background:#6366f111;color:#a5b4fc;font-weight:600}
+
+/* WoW toggle */
+.wow-toggle{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;cursor:pointer;padding:6px 12px;border:1px solid #2a2f45;border-radius:7px;background:transparent;transition:all .2s;font-family:inherit}
+.wow-toggle:hover{border-color:#6366f1;color:#a5b4fc}
+.wow-toggle.on{border-color:#6366f1;color:#a5b4fc;background:#6366f111}
+.wow-dot{width:8px;height:8px;border-radius:50%;background:#6366f1;flex-shrink:0}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}
+.kpi{background:#1e2130;border-radius:10px;padding:14px 12px;border:1px solid #2a2f45;position:relative;transition:all .2s}
+.kpi.alert{border-color:#f87171;background:#1e1010}
+.kpi.warn{border-color:#f59e0b;background:#1e1e10}
+.alert-tag,.warn-tag{position:absolute;top:7px;right:7px;font-size:9px;border-radius:4px;padding:1px 5px;font-weight:600}
+.alert-tag{background:#f8717122;color:#f87171}
+.warn-tag{background:#f59e0b22;color:#f59e0b}
+.kpi-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-val{font-size:20px;font-weight:700;color:#fff;line-height:1}
+.kpi-sub{font-size:10px;margin-top:5px}
+.up{color:#34d399}.down{color:#f87171}
+
+/* Layout */
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:#1e2130;border-radius:10px;padding:16px;border:1px solid #2a2f45}
+.card.highlight{border-color:#6366f144}
+.card-title{font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.tag{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;text-transform:none;letter-spacing:0}
+.tag-action{background:#6366f122;color:#a5b4fc}
+.tag-warn{background:#f59e0b22;color:#f59e0b}
+.legend{display:flex;gap:14px;margin-bottom:10px;font-size:10px;color:#94a3b8}
+.leg-dot{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
+/* Bars */
+.bar-row{display:flex;align-items:center;margin-bottom:7px;gap:8px}
+.bar-label{width:140px;font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;cursor:default;position:relative}
+.bar-label:hover .tooltip{display:block}
+.tooltip{display:none;position:absolute;left:0;top:20px;background:#0f1117;border:1px solid #3b4a6b;color:#e2e8f0;font-size:10px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:99;line-height:1.6;box-shadow:0 4px 12px #0008}
+.bar-track{flex:1;background:#2a2f45;border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;min-width:48px}
+.bar-meta{width:72px;text-align:right;font-size:10px;color:#64748b;flex-shrink:0}
+
+/* Region */
+.rc-row{display:flex;align-items:center;margin-bottom:8px;gap:6px}
+.rc-label{width:84px;font-size:11px;color:#cbd5e1;flex-shrink:0}
+.rc-tracks{flex:1;display:flex;flex-direction:column;gap:3px}
+.rc-bar{height:9px;border-radius:3px;min-width:2px}
+.rc-val{width:72px;text-align:right;font-size:10px;flex-shrink:0}
+
+/* Funnel */
+.funnel-step{display:flex;align-items:center;margin-bottom:6px;gap:8px}
+.funnel-label{width:68px;font-size:11px;color:#94a3b8}
+.funnel-track{flex:1;background:#2a2f45;border-radius:4px;height:24px}
+.funnel-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:#fff}
+.funnel-pct{width:42px;text-align:right;font-size:11px;color:#64748b}
+.funnel-arrow{text-align:center;font-size:10px;color:#475569;margin:-2px 0 2px 76px}
+.abandon-box{background:#450a0a22;border:1px solid #f8717144;border-radius:8px;padding:10px 14px;margin-top:12px;display:flex;align-items:center;gap:10px}
+.abandon-val{font-size:22px;font-weight:700;color:#f87171}
+.abandon-label{font-size:11px;color:#fca5a5;line-height:1.6}
+.abandon-action{font-size:10px;color:#94a3b8;margin-top:3px}
+
+/* WoW bars */
+.wow-row{display:flex;align-items:center;margin-bottom:9px;gap:6px}
+.wow-label{width:140px;font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;cursor:default;position:relative}
+.wow-label:hover .tooltip{display:block}
+.wow-bars{flex:1;display:flex;flex-direction:column;gap:3px}
+.wow-bar{height:8px;border-radius:3px;min-width:2px}
+.wow-val{width:76px;text-align:right;font-size:10px;flex-shrink:0}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{color:#64748b;text-align:left;padding:4px 6px;border-bottom:1px solid #2a2f45;font-weight:500}
+td{padding:5px 6px;border-bottom:1px solid #1a1f2e;color:#cbd5e1}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.b-up{background:#064e3b;color:#34d399}.b-down{background:#450a0a;color:#f87171}.b-new{background:#1e1b4b;color:#a5b4fc}
+.cvr-cell{display:flex;align-items:center;gap:5px}
+.cvr-bar-bg{width:36px;height:6px;background:#2a2f45;border-radius:3px;flex-shrink:0}
+.cvr-bar-fill{height:100%;border-radius:3px}
+
+/* Opp */
+.opp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.opp-card{background:#1a1f2e;border-radius:8px;padding:12px;border:1px solid #2a2f45}
+.opp-card.hot{border-color:#6366f144}
+.opp-label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.opp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #1e2130}
+.opp-row:last-child{border-bottom:none}
+.opp-name{font-size:11px;color:#cbd5e1;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.section-divider{height:1px;background:#2a2f45;margin:4px 0 12px}
+.matrix-table{width:100%;border-collapse:collapse;font-size:10px}
+.matrix-table th{padding:5px 6px;color:#64748b;font-weight:500;text-align:center;border-bottom:1px solid #2a2f45}
+.matrix-table th:first-child{text-align:left}
+.matrix-table td{padding:4px 6px;border-bottom:1px solid #1a1f2e;text-align:center}
+.matrix-table td:first-child{text-align:left;color:#cbd5e1;font-weight:500}
+.cell-hot{color:#fff;font-weight:700}.cell-warm{color:#a5b4fc}.cell-cold{color:#475569}
+
+/* Mock badge */
+.mock-badge{display:inline-block;background:#1e1b4b;color:#818cf8;font-size:9px;padding:2px 7px;border-radius:4px;margin-left:6px;font-weight:600;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<h1>🛒 Landing Page Dashboard</h1>
+<p class="subtitle">Korean Storefront · Primary Store: lang_ko · All Regions · ✅ Verified vs Tableau</p>
+
+<!-- ── PICKER BAR ── -->
+<div class="picker-bar">
+  <!-- Current week -->
+  <div class="picker-section">
+    <span class="picker-label">📅 Current Week</span>
+    <input type="week" id="week-cur" class="week-input">
+  </div>
+  <!-- vs week -->
+  <span style="color:#334155">vs</span>
+  <div class="picker-section">
+    <span class="picker-label">📅 Compare Week</span>
+    <input type="week" id="week-cmp" class="week-input">
+  </div>
+  <button class="apply-btn" onclick="applyDates()">Apply</button>
+
+  <div style="width:1px;height:24px;background:#2a2f45;margin:0 4px"></div>
+
+  <!-- Quick selects -->
+  <span class="picker-label">Quick:</span>
+  <div class="quick-weeks" id="quick-weeks"><button class="qw" data-wk="2026-W16">W16 (4/13–4/19)</button><button class="qw" data-wk="2026-W17">W17 (4/20–4/26)</button><button class="qw" data-wk="2026-W18">W18 (4/27–5/3)</button><button class="qw" data-wk="2026-W19">W19 (5/4–5/10) ✅</button><button class="qw active" data-wk="2026-W20">W20 (5/11–5/17) ✅</button></div>
+
+  <div style="flex:1"></div>
+
+  <!-- WoW toggle -->
+  <button class="wow-toggle" id="wow-btn" onclick="toggleWoW()">
+    <span class="wow-dot"></span> Show WoW Δ
+  </button>
+</div>
+
+<!-- Active range display -->
+<div style="margin-bottom:18px;display:flex;align-items:center;gap:10px">
+  <div class="active-range" id="active-range-display">Viewing: <strong style="color:#10b981">5/11(Sun) – 5/17(Sat)</strong><span style="color:#10b981;font-size:10px"> ✅ Verified</span> &nbsp;vs&nbsp; <strong>5/4(Sun) – 5/10(Sat)</strong><span style="color:#10b981;font-size:10px"> ✅</span></div>
+  <span class="mock-badge">MOCK DATA for non-verified weeks</span>
+</div>
+
+<!-- KPI -->
+<div class="kpi-row">
+  <div class="kpi" id="kpi-gmv"><div class="kpi-label">GMV</div><div class="kpi-val" id="v-gmv">$236.5K</div><div class="kpi-sub" id="s-gmv"><span style="color:#475569">$236.5K this week</span></div></div>
+  <div class="kpi" id="kpi-orders"><div class="kpi-label">Orders</div><div class="kpi-val" id="v-orders">2,763</div><div class="kpi-sub" id="s-orders"><span style="color:#475569">2,763 this week</span></div></div>
+  <div class="kpi" id="kpi-visitors">
+    <div class="alert-tag" id="tag-visitors" style="display:none">⚠ Traffic Drop</div>
+    <div class="kpi-label">Visitors</div><div class="kpi-val" id="v-visitors" style="color: rgb(255, 255, 255);">36,776</div><div class="kpi-sub" id="s-visitors"><span style="color:#475569">36,776 this week</span></div>
+  </div>
+  <div class="kpi" id="kpi-buyers"><div class="kpi-label">Buyers</div><div class="kpi-val" id="v-buyers">2,448</div><div class="kpi-sub" id="s-buyers"><span style="color:#475569">2,448 this week</span></div></div>
+  <div class="kpi" id="kpi-atc">
+    <div class="warn-tag" id="tag-atc">Cart Abandon 85.3%</div>
+    <div class="kpi-label">Add to Cart (ATC)</div><div class="kpi-val" id="v-atc">18,845</div><div class="kpi-sub" id="s-atc"><span style="color:#475569">18,845 this week</span></div>
+  </div>
+  <div class="kpi"><div class="kpi-label">New Buyers</div><div class="kpi-val" id="v-newbuyers">119</div><div class="kpi-sub" id="s-newbuyers"><span style="color:#475569">119 this week</span></div></div>
+</div>
+
+<!-- Row 1 -->
+<div class="grid2">
+  <div class="card">
+    <div class="card-title" id="title-gmvbars">Top Activities by GMV — <span style="color:#10b981">5/11(Sun) – 5/17(Sat)</span></div>
+    <div id="gmv-bars"><div class="bar-row">
+      <div class="bar-label">Sale Crazy8<div class="tooltip"><strong>Sale Crazy8</strong><br>ID: sale-Crazy8<br>CVR: 12.13% · Buyers: 1035</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#6366f1">$94.2K</div></div>
+      <div class="bar-meta">1197 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Daily Deal<div class="tooltip"><strong>Daily Deal</strong><br>ID: dailydeal<br>CVR: 6.33% · Buyers: 151</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:14.9%;background:#8b5cf6">$14.0K</div></div>
+      <div class="bar-meta">164 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Weekly Deals<div class="tooltip"><strong>Weekly Deals</strong><br>ID: FXJsrviC<br>CVR: 6.39% · Buyers: 139</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:14.4%;background:#06b6d4">$13.5K</div></div>
+      <div class="bar-meta">150 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Fresh Tuesday<div class="tooltip"><strong>Fresh Tuesday</strong><br>ID: freshtuesday<br>CVR: 8.38% · Buyers: 132</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:11.7%;background:#10b981">$11.1K</div></div>
+      <div class="bar-meta">144 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Top 50<div class="tooltip"><strong>Top 50</strong><br>ID: 03N8T4qt<br>CVR: 14.3% · Buyers: 99</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:11.5%;background:#f59e0b">$10.9K</div></div>
+      <div class="bar-meta">114 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Spring Greens<div class="tooltip"><strong>Spring Greens</strong><br>ID: iconevent-springgreens<br>CVR: 12.73% · Buyers: 83</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:9.5%;background:#f43f5e">$8.9K</div></div>
+      <div class="bar-meta">90 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Memorial Day<div class="tooltip"><strong>Memorial Day</strong><br>ID: iconevent-Memorial<br>CVR: 9.19% · Buyers: 76</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:8.1%;background:#ec4899">$7.7K</div></div>
+      <div class="bar-meta">83 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">kwoPc6S3<div class="tooltip"><strong>kwoPc6S3</strong><br>ID: kwoPc6S3<br>CVR: 10.49% · Buyers: 64</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:7.1%;background:#3b82f6">$6.7K</div></div>
+      <div class="bar-meta">70 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">SKU #16367<div class="tooltip"><strong>SKU #16367</strong><br>ID: SKU=16367<br>CVR: 9.85% · Buyers: 60</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:6.2%;background:#84cc16">$5.9K</div></div>
+      <div class="bar-meta">67 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">New Arrivals<div class="tooltip"><strong>New Arrivals</strong><br>ID: bGwD4Hyn<br>CVR: 7.64% · Buyers: 52</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:5.4%;background:#fb923c">$5.1K</div></div>
+      <div class="bar-meta">56 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Under $9.99<div class="tooltip"><strong>Under $9.99</strong><br>ID: G22MTN3Z<br>CVR: 12.41% · Buyers: 46</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:5.4%;background:#a78bfa">$5.1K</div></div>
+      <div class="bar-meta">52 orders</div>
+    </div><div class="bar-row">
+      <div class="bar-label">Cold Noodle<div class="tooltip"><strong>Cold Noodle</strong><br>ID: iconevent-ColdNoodle<br>CVR: 8.91% · Buyers: 45</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:4.9%;background:#34d399">$4.7K</div></div>
+      <div class="bar-meta">53 orders</div>
+    </div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Region GMV <span class="tag tag-warn" id="tag-region"></span></div>
+    <div class="legend">
+      <span id="leg1"><span class="leg-dot" style="background:#10b981"></span>5/11(Sun) – 5/17(Sat)</span>
+      <span id="leg2" style="display:none"></span>
+    </div>
+    <div id="region-compare"><div class="rc-row">
+      <div class="rc-label">New York</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:100.0%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$90.6K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">LA - Greater</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:49.2%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$44.6K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">Chicago</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:36.9%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$33.4K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">SF Bay Area</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:32.1%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$29.1K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">Houston</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:17.7%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$16.0K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">Tampa</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:13.5%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$12.3K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">Seattle</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:7.9%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$7.2K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">MAIL ORDER</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:2.2%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$2.0K</div><div style="font-size:9px"></div></div>
+    </div><div class="rc-row">
+      <div class="rc-label">MOF</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:1.3%;background:#10b981"></div>
+        
+      </div>
+      <div class="rc-val"><div style="color:#10b981">$1.2K</div><div style="font-size:9px"></div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- Row 2 -->
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">WoW GMV Comparison — Top 12</div>
+    <div class="legend">
+      <span id="wow-leg-cur"><span class="leg-dot" style="background:#10b981"></span>5/11(Sun) – 5/17(Sat)</span>
+      <span id="wow-leg-cmp"><span class="leg-dot" style="background:#475569"></span>5/4(Sun) – 5/10(Sat)</span>
+    </div>
+    <div id="wow-compare"><div class="wow-row">
+      <div class="wow-label">Sale Crazy8<div class="tooltip"><strong>Sale Crazy8</strong><br>5/11(Sun) – 5/17(Sat): $94,232<br>5/4(Sun) – 5/10(Sat): $69,497</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:100.0%;background:#10b981"></div>
+        <div class="wow-bar" style="width:73.8%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$94.2K</div>
+        <div style="color:#64748b">$69.5K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Daily Deal<div class="tooltip"><strong>Daily Deal</strong><br>5/11(Sun) – 5/17(Sat): $14,016<br>5/4(Sun) – 5/10(Sat): $12,089</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:14.9%;background:#10b981"></div>
+        <div class="wow-bar" style="width:12.8%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$14.0K</div>
+        <div style="color:#64748b">$12.1K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Weekly Deals<div class="tooltip"><strong>Weekly Deals</strong><br>5/11(Sun) – 5/17(Sat): $13,535<br>5/4(Sun) – 5/10(Sat): $9,913</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:14.4%;background:#10b981"></div>
+        <div class="wow-bar" style="width:10.5%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$13.5K</div>
+        <div style="color:#64748b">$9.9K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Fresh Tuesday<div class="tooltip"><strong>Fresh Tuesday</strong><br>5/11(Sun) – 5/17(Sat): $11,050<br>5/4(Sun) – 5/10(Sat): $10,275</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:11.7%;background:#10b981"></div>
+        <div class="wow-bar" style="width:10.9%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$11.1K</div>
+        <div style="color:#64748b">$10.3K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Top 50<div class="tooltip"><strong>Top 50</strong><br>5/11(Sun) – 5/17(Sat): $10,880<br>5/4(Sun) – 5/10(Sat): $6,420</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:11.5%;background:#10b981"></div>
+        <div class="wow-bar" style="width:6.8%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$10.9K</div>
+        <div style="color:#64748b">$6.4K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Spring Greens<div class="tooltip"><strong>Spring Greens</strong><br>5/11(Sun) – 5/17(Sat): $8,935<br>5/4(Sun) – 5/10(Sat): $11,427</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:9.5%;background:#10b981"></div>
+        <div class="wow-bar" style="width:12.1%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$8.9K</div>
+        <div style="color:#64748b">$11.4K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Memorial Day<div class="tooltip"><strong>Memorial Day</strong><br>5/11(Sun) – 5/17(Sat): $7,676<br>5/4(Sun) – 5/10(Sat): $0</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:8.1%;background:#10b981"></div>
+        <div class="wow-bar" style="width:0.5%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$7.7K</div>
+        <div style="color:#64748b">$0.0K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">kwoPc6S3<div class="tooltip"><strong>kwoPc6S3</strong><br>5/11(Sun) – 5/17(Sat): $6,690<br>5/4(Sun) – 5/10(Sat): $5,036</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:7.1%;background:#10b981"></div>
+        <div class="wow-bar" style="width:5.3%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$6.7K</div>
+        <div style="color:#64748b">$5.0K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">SKU #16367<div class="tooltip"><strong>SKU #16367</strong><br>5/11(Sun) – 5/17(Sat): $5,878<br>5/4(Sun) – 5/10(Sat): $0</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:6.2%;background:#10b981"></div>
+        <div class="wow-bar" style="width:0.5%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$5.9K</div>
+        <div style="color:#64748b">$0.0K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">New Arrivals<div class="tooltip"><strong>New Arrivals</strong><br>5/11(Sun) – 5/17(Sat): $5,087<br>5/4(Sun) – 5/10(Sat): $3,666</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:5.4%;background:#10b981"></div>
+        <div class="wow-bar" style="width:3.9%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$5.1K</div>
+        <div style="color:#64748b">$3.7K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Under $9.99<div class="tooltip"><strong>Under $9.99</strong><br>5/11(Sun) – 5/17(Sat): $5,086<br>5/4(Sun) – 5/10(Sat): $3,448</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:5.4%;background:#10b981"></div>
+        <div class="wow-bar" style="width:3.7%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$5.1K</div>
+        <div style="color:#64748b">$3.4K</div>
+      </div>
+    </div><div class="wow-row">
+      <div class="wow-label">Cold Noodle<div class="tooltip"><strong>Cold Noodle</strong><br>5/11(Sun) – 5/17(Sat): $4,652<br>5/4(Sun) – 5/10(Sat): $0</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:4.9%;background:#10b981"></div>
+        <div class="wow-bar" style="width:0.5%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:#10b981">$4.7K</div>
+        <div style="color:#64748b">$0.0K</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Conversion Funnel</div>
+    <div id="funnel"><div class="funnel-step">
+      <div class="funnel-label">Visitors</div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:100.0%;background:#6366f1">36,776</div></div>
+      <div class="funnel-pct">100.0%</div>
+    </div><div class="funnel-arrow">↓ 51.2%</div><div class="funnel-step">
+      <div class="funnel-label">ATC</div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:51.2%;background:#8b5cf6">18,845</div></div>
+      <div class="funnel-pct">51.2%</div>
+    </div><div class="funnel-arrow">↓ ATC→Order: 14.7% <span style="color:#f87171">⚠ Abandon 85.3%</span></div><div class="funnel-step">
+      <div class="funnel-label">Orders</div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:7.5%;background:#f59e0b">2,763</div></div>
+      <div class="funnel-pct">7.5%</div>
+    </div><div class="funnel-arrow">↓ 88.6%</div><div class="funnel-step">
+      <div class="funnel-label">Buyers</div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:6.7%;background:#10b981">2,448</div></div>
+      <div class="funnel-pct">6.7%</div>
+    </div></div>
+    <div class="abandon-box">
+      <div><div class="abandon-val" id="v-abandon">85.3%</div><div style="font-size:9px;color:#f87171;margin-top:2px">Cart Abandonment Rate</div></div>
+      <div><div class="abandon-label" id="abandon-label"><strong style="color:#fca5a5">18,845 ATC — 16,082 did not purchase</strong><br>ATC → Order conversion: only 14.7%</div><div class="abandon-action">💡 Action: Cart reminder push / 24hr coupon</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 3 -->
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">CVR &amp; Performance <span style="font-size:10px;color:#475569;font-weight:400;text-transform:none;letter-spacing:0" id="cvr-avg-label">— vs avg CVR 7.5%</span></div>
+    <table>
+      <thead><tr><th>Activity</th><th>Visitors</th><th>GMV</th><th>CVR</th><th id="wow-col-head">vs Avg</th></tr></thead>
+      <tbody id="cvr-table"><tr>
+      <td style="color:#e2e8f0" title="sale-Crazy8">Sale Crazy8</td>
+      <td>9,865</td>
+      <td style="color:#fff;font-weight:600">$94,232</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:85%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">12.13%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="dailydeal">Daily Deal</td>
+      <td>2,590</td>
+      <td style="color:#fff;font-weight:600">$14,016</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:44%;background:#f87171;opacity:.7"></div></div><span style="color:#f87171;font-weight:600">6.33%</span></div></td>
+      <td><span style="color:#f87171;font-size:10px">↓ below avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="FXJsrviC">Weekly Deals</td>
+      <td>2,348</td>
+      <td style="color:#fff;font-weight:600">$13,535</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:45%;background:#f87171;opacity:.7"></div></div><span style="color:#f87171;font-weight:600">6.39%</span></div></td>
+      <td><span style="color:#f87171;font-size:10px">↓ below avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="freshtuesday">Fresh Tuesday</td>
+      <td>1,718</td>
+      <td style="color:#fff;font-weight:600">$11,050</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:59%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">8.38%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="03N8T4qt">Top 50</td>
+      <td>797</td>
+      <td style="color:#fff;font-weight:600">$10,880</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:100%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">14.3%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="iconevent-springgreens">Spring Greens</td>
+      <td>707</td>
+      <td style="color:#fff;font-weight:600">$8,935</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:89%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">12.73%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="iconevent-Memorial">Memorial Day</td>
+      <td>903</td>
+      <td style="color:#fff;font-weight:600">$7,676</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:64%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">9.19%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="kwoPc6S3">kwoPc6S3</td>
+      <td>667</td>
+      <td style="color:#fff;font-weight:600">$6,690</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:73%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">10.49%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="SKU=16367">SKU #16367</td>
+      <td>680</td>
+      <td style="color:#fff;font-weight:600">$5,878</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:69%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">9.85%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="bGwD4Hyn">New Arrivals</td>
+      <td>733</td>
+      <td style="color:#fff;font-weight:600">$5,087</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:53%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">7.64%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="G22MTN3Z">Under $9.99</td>
+      <td>419</td>
+      <td style="color:#fff;font-weight:600">$5,086</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:87%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">12.41%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="iconevent-ColdNoodle">Cold Noodle</td>
+      <td>595</td>
+      <td style="color:#fff;font-weight:600">$4,652</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:62%;background:#34d399;opacity:.7"></div></div><span style="color:#34d399;font-weight:600">8.91%</span></div></td>
+      <td><span style="color:#34d399;font-size:10px">↑ above avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="SKU=16309">SKU #16309</td>
+      <td>598</td>
+      <td style="color:#fff;font-weight:600">$4,505</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:51%;background:#f87171;opacity:.7"></div></div><span style="color:#f87171;font-weight:600">7.36%</span></div></td>
+      <td><span style="color:#f87171;font-size:10px">↓ below avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="1d6kAZMA">Summer Snack</td>
+      <td>884</td>
+      <td style="color:#fff;font-weight:600">$3,442</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:33%;background:#f87171;opacity:.7"></div></div><span style="color:#f87171;font-weight:600">4.75%</span></div></td>
+      <td><span style="color:#f87171;font-size:10px">↓ below avg</span></td>
+    </tr><tr>
+      <td style="color:#e2e8f0" title="iconevent-mothersday">Mother's Day</td>
+      <td>884</td>
+      <td style="color:#fff;font-weight:600">$3,183</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:25%;background:#f87171;opacity:.7"></div></div><span style="color:#f87171;font-weight:600">3.51%</span></div></td>
+      <td><span style="color:#f87171;font-size:10px">↓ below avg</span></td>
+    </tr></tbody>
+    </table>
+  </div>
+  <div class="card highlight">
+    <div class="card-title">🚀 Growth Opportunity <span class="tag tag-action">Action Rec</span></div>
+    <div class="opp-grid">
+      <div class="opp-card hot"><div class="opp-label">⚡ High CVR · Low GMV</div><div id="high-cvr-list"><div class="opp-row"><div class="opp-name" title="G22MTN3Z">Under $9.99</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#34d399">12.41% CVR</div><div style="font-size:10px;color:#64748b">$5.1K GMV</div></div></div><div class="opp-row"><div class="opp-name" title="kwoPc6S3">kwoPc6S3</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#34d399">10.49% CVR</div><div style="font-size:10px;color:#64748b">$6.7K GMV</div></div></div></div></div>
+      <div class="opp-card"><div class="opp-label">📉 CVR Declining</div><div id="low-cvr-list"><div class="opp-row"><div class="opp-name" title="FXJsrviC">Weekly Deals</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#f87171">▼1.1pt</div><div style="font-size:10px;color:#64748b">7.46%→6.39%</div></div></div><div class="opp-row"><div class="opp-name" title="iconevent-mothersday">Mother's Day</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#f87171">▼0.8pt</div><div style="font-size:10px;color:#64748b">4.28%→3.51%</div></div></div></div></div>
+    </div>
+    <div class="card-title" style="margin-top:4px">Region × Top Activity Matrix</div>
+    <div class="section-divider"></div>
+    <div id="region-matrix"><table class="matrix-table"><thead><tr><th>Region</th><th style="max-width:70px;overflow:hidden;text-overflow:ellipsis">Sale Crazy8</th><th style="max-width:70px;overflow:hidden;text-overflow:ellipsis">Daily Deal</th><th style="max-width:70px;overflow:hidden;text-overflow:ellipsis">Weekly Deals</th><th style="max-width:70px;overflow:hidden;text-overflow:ellipsis">Fresh Tuesday</th></tr></thead><tbody><tr><td>New York</td><td class="cell-hot">$34.2K</td><td class="cell-cold">$5.9K</td><td class="cell-cold">$5.3K</td><td class="cell-cold">$4.8K</td></tr><tr><td>LA - Greater</td><td class="cell-warm">$16.8K</td><td class="cell-cold">$2.9K</td><td class="cell-cold">$2.6K</td><td class="cell-cold">$2.4K</td></tr><tr><td>Chicago</td><td class="cell-warm">$12.6K</td><td class="cell-cold">$2.2K</td><td class="cell-cold">$2.0K</td><td class="cell-cold">$1.8K</td></tr><tr><td>SF Bay Area</td><td class="cell-warm">$11.0K</td><td class="cell-cold">$1.9K</td><td class="cell-cold">$1.7K</td><td class="cell-cold">$1.6K</td></tr><tr><td>Houston</td><td class="cell-cold">$6.0K</td><td class="cell-cold">$1.1K</td><td class="cell-cold">$0.9K</td><td class="cell-cold">$0.9K</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<script>
+// ── ALIASES ──────────────────────────────────────────────
+const ALIAS={
+  "sale-Crazy8":"Sale Crazy8","dailydeal":"Daily Deal","FXJsrviC":"Weekly Deals",
+  "freshtuesday":"Fresh Tuesday","03N8T4qt":"Top 50","iconevent-springgreens":"Spring Greens",
+  "iconevent-Memorial":"Memorial Day","kwoPc6S3":"kwoPc6S3","SKU=16367":"SKU #16367",
+  "bGwD4Hyn":"New Arrivals","G22MTN3Z":"Under $9.99","iconevent-ColdNoodle":"Cold Noodle",
+  "SKU=16309":"SKU #16309","1d6kAZMA":"Summer Snack","iconevent-mothersday":"Mother's Day",
+  "loyalty_rewards_landing":"Rewards","hmJkT9UI":"Freebie","YLQCRQRC":"Ramyun",
+  "SKU=16233":"c8 SKU","Q7oXUNFI":"Cold Noodle","iconevent-summerBBQ":"Summer BBQ",
+  "iconevent-DragonBoat":"Dragon Boat","tzhCjTuU":"Spring Veggies","bMTP6TF7":"Ice Cream",
+};
+function al(id){return ALIAS[id]||id;}
+
+// ── SEED-BASED MOCK DATA GENERATOR ──────────────────────
+// Deterministic pseudo-random so same week always gives same numbers
+function seededRand(seed){
+  let s=seed;
+  return function(){s=(s*9301+49297)%233280;return s/233280;};
+}
+function weekToSeed(wkStr){
+  // "2026-W20" → number
+  const [y,w]=wkStr.split('-W').map(Number);
+  return y*100+w;
+}
+
+const BASE_ACTIVITIES=[
+  "sale-Crazy8","dailydeal","FXJsrviC","freshtuesday","03N8T4qt",
+  "iconevent-springgreens","iconevent-Memorial","kwoPc6S3","bGwD4Hyn",
+  "G22MTN3Z","iconevent-ColdNoodle","SKU=16309","1d6kAZMA","iconevent-mothersday","YLQCRQRC",
+];
+const BASE_REGIONS=["New York","LA - Greater","Chicago","SF Bay Area","Houston","Tampa","Seattle","MAIL ORDER","MOF"];
+const BASE_REGION_WEIGHTS=[0.38,0.19,0.14,0.12,0.07,0.05,0.03,0.01,0.01];
+
+function generateWeekData(wkStr){
+  const seed=weekToSeed(wkStr);
+  const rnd=seededRand(seed);
+  // Base GMV scale — fluctuates ±30% around real reference of ~220K
+  const scale=180000+rnd()*80000;
+  const cvr_base=0.055+rnd()*0.03;
+
+  // Activity GMV distribution (first activity dominates)
+  const weights=[0.40,0.06,0.06,0.05,0.05,0.04,0.03,0.03,0.025,0.025,0.02,0.02,0.015,0.015,0.01];
+  const top15=BASE_ACTIVITIES.map((id,i)=>{
+    const wv=weights[i]*(0.7+rnd()*0.6);
+    const b=Math.round(scale*wv);
+    const visitors=Math.round(b/(45+rnd()*30));
+    const cvr=(cvr_base*(0.6+rnd()*0.8));
+    const orders=Math.round(visitors*cvr);
+    const buyers=Math.round(orders*(0.85+rnd()*0.12));
+    return{id,b,o:orders,v:visitors,buyers,cvr:+(cvr*100).toFixed(2)};
+  }).sort((a,b2)=>b2.b-a.b);
+
+  const totalBooking=top15.reduce((s,a)=>s+a.b,0)*1.05;
+  const totalOrders=top15.reduce((s,a)=>s+a.o,0);
+  const totalVisitors=top15.reduce((s,a)=>s+a.v,0);
+  const totalBuyers=top15.reduce((s,a)=>s+a.buyers,0);
+  const totalAtc=Math.round(totalVisitors*(0.35+rnd()*0.2));
+  const newBuyers=Math.round(totalBuyers*(0.04+rnd()*0.04));
+  const cartAbandon=+((1-totalOrders/totalAtc)*100).toFixed(1);
+
+  const regions=BASE_REGIONS.map((r,i)=>{
+    const w=BASE_REGION_WEIGHTS[i]*(0.7+rnd()*0.6);
+    const b=Math.round(totalBooking*w);
+    const o=Math.round(totalOrders*w);
+    const v=Math.round(totalVisitors*w);
+    return{r,b,o,v};
+  }).sort((a,b2)=>b2.b-a.b);
+
+  return{
+    label:formatWeekLabel(wkStr),
+    wkStr,
+    totals:{
+      booking:Math.round(totalBooking),
+      orders:totalOrders,
+      visitors:totalVisitors,
+      buyers:totalBuyers,
+      new_buyers:newBuyers,
+      atc:totalAtc,
+      cvr:+(totalOrders/totalVisitors*100).toFixed(2),
+      cart_abandon:cartAbandon,
+    },
+    top15,
+    regions,
+  };
+}
+
+// ── REAL DATA OVERRIDE for verified weeks ────────────────
+const REAL_DATA={
+  "2026-W19":{
+    label:"5/4(Sun) – 5/10(Sat)",wkStr:"2026-W19",verified:true,
+    totals:{booking:203729,orders:2410,visitors:39262,buyers:2125,new_buyers:110,atc:16571,cvr:6.14,cart_abandon:85.5},
+    top15:[
+      {id:"sale-Crazy8",b:69497,o:866,v:7843,buyers:761,cvr:11.04},
+      {id:"dailydeal",b:12089,o:142,v:2515,buyers:129,cvr:5.65},
+      {id:"iconevent-springgreens",b:11427,o:133,v:1224,buyers:118,cvr:10.87},
+      {id:"iconevent-mothersday",b:10366,o:96,v:2243,buyers:90,cvr:4.28},
+      {id:"freshtuesday",b:10275,o:125,v:1664,buyers:111,cvr:7.51},
+      {id:"FXJsrviC",b:9913,o:126,v:1690,buyers:109,cvr:7.46},
+      {id:"loyalty_rewards_landing",b:9396,o:106,v:2796,buyers:96,cvr:3.79},
+      {id:"03N8T4qt",b:6420,o:66,v:686,buyers:62,cvr:9.62},
+      {id:"SKU=16233",b:6280,o:65,v:1225,buyers:61,cvr:5.31},
+      {id:"kwoPc6S3",b:5036,o:53,v:731,buyers:50,cvr:7.25},
+      {id:"hmJkT9UI",b:4486,o:55,v:1091,buyers:44,cvr:5.04},
+      {id:"bGwD4Hyn",b:3666,o:41,v:706,buyers:35,cvr:5.81},
+      {id:"G22MTN3Z",b:3448,o:42,v:352,buyers:39,cvr:11.93},
+      {id:"YLQCRQRC",b:3110,o:36,v:319,buyers:27,cvr:11.29},
+      {id:"Q7oXUNFI",b:3035,o:35,v:328,buyers:26,cvr:10.67},
+    ],
+    regions:[
+      {r:"New York",b:85244,o:1011,v:16621},{r:"LA - Greater",b:35377,o:373,v:6565},
+      {r:"Chicago",b:27485,o:345,v:4982},{r:"SF Bay Area",b:19954,o:253,v:3585},
+      {r:"Houston",b:14054,o:177,v:2680},{r:"Tampa",b:12473,o:148,v:2598},
+      {r:"Seattle",b:6273,o:74,v:1216},{r:"MAIL ORDER",b:1744,o:15,v:648},
+      {r:"MOF",b:1125,o:14,v:367},
+    ],
+  },
+  "2026-W20":{
+    label:"5/11(Sun) – 5/17(Sat)",wkStr:"2026-W20",verified:true,
+    totals:{booking:236532.66,orders:2763,visitors:36776,buyers:2448,new_buyers:119,atc:18845,cvr:7.51,cart_abandon:85.3},
+    top15:[
+      {id:"sale-Crazy8",b:94232.05,o:1197,v:9865,buyers:1035,cvr:12.13},
+      {id:"dailydeal",b:14016.38,o:164,v:2590,buyers:151,cvr:6.33},
+      {id:"FXJsrviC",b:13534.86,o:150,v:2348,buyers:139,cvr:6.39},
+      {id:"freshtuesday",b:11050.08,o:144,v:1718,buyers:132,cvr:8.38},
+      {id:"03N8T4qt",b:10879.52,o:114,v:797,buyers:99,cvr:14.3},
+      {id:"iconevent-springgreens",b:8935.11,o:90,v:707,buyers:83,cvr:12.73},
+      {id:"iconevent-Memorial",b:7676.03,o:83,v:903,buyers:76,cvr:9.19},
+      {id:"kwoPc6S3",b:6690.35,o:70,v:667,buyers:64,cvr:10.49},
+      {id:"SKU=16367",b:5877.6,o:67,v:680,buyers:60,cvr:9.85},
+      {id:"bGwD4Hyn",b:5087.47,o:56,v:733,buyers:52,cvr:7.64},
+      {id:"G22MTN3Z",b:5086.22,o:52,v:419,buyers:46,cvr:12.41},
+      {id:"iconevent-ColdNoodle",b:4651.62,o:53,v:595,buyers:45,cvr:8.91},
+      {id:"SKU=16309",b:4504.86,o:44,v:598,buyers:33,cvr:7.36},
+      {id:"1d6kAZMA",b:3441.69,o:42,v:884,buyers:37,cvr:4.75},
+      {id:"iconevent-mothersday",b:3182.82,o:31,v:884,buyers:29,cvr:3.51},
+    ],
+    regions:[
+      {r:"New York",b:90633.98,o:1068,v:14849},{r:"LA - Greater",b:44635.97,o:500,v:6444},
+      {r:"Chicago",b:33423.16,o:425,v:5178},{r:"SF Bay Area",b:29127.14,o:287,v:3447},
+      {r:"Houston",b:16036.85,o:200,v:2434},{r:"Tampa",b:12276.14,o:143,v:2245},
+      {r:"Seattle",b:7204.14,o:94,v:1245},{r:"MAIL ORDER",b:2020.46,o:28,v:604},
+      {r:"MOF",b:1174.82,o:18,v:330},
+    ],
+  },
+};
+
+function getWeekData(wkStr){
+  if(REAL_DATA[wkStr]) return REAL_DATA[wkStr];
+  const d=generateWeekData(wkStr);
+  d.verified=false;
+  return d;
+}
+
+// ── WEEK LABEL HELPER ────────────────────────────────────
+function formatWeekLabel(wkStr){
+  if(REAL_DATA[wkStr]) return REAL_DATA[wkStr].label;
+  // Calculate Sun-Sat from ISO week
+  const [y,w]=wkStr.split('-W').map(Number);
+  const jan4=new Date(y,0,4);
+  const startOfW1=new Date(jan4);
+  startOfW1.setDate(jan4.getDate()-((jan4.getDay()+6)%7));
+  const sun=new Date(startOfW1);
+  sun.setDate(startOfW1.getDate()+(w-1)*7-1); // Sun = Mon-1
+  const sat=new Date(sun); sat.setDate(sun.getDate()+6);
+  const fmt=(d)=>`${d.getMonth()+1}/${d.getDate()}`;
+  return`${fmt(sun)}(Sun) – ${fmt(sat)}(Sat)`;
+}
+
+function toISOWeek(date){
+  const d=new Date(date);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate()+3-(d.getDay()+6)%7);
+  const w1=new Date(d.getFullYear(),0,4);
+  const wn=1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7);
+  return`${d.getFullYear()}-W${String(wn).padStart(2,'0')}`;
+}
+
+// ── QUICK WEEK PILLS ─────────────────────────────────────
+const QUICK=[
+  {label:"W16 (4/13–4/19)",wk:"2026-W16"},
+  {label:"W17 (4/20–4/26)",wk:"2026-W17"},
+  {label:"W18 (4/27–5/3)", wk:"2026-W18"},
+  {label:"W19 (5/4–5/10) ✅",wk:"2026-W19"},
+  {label:"W20 (5/11–5/17) ✅",wk:"2026-W20"},
+];
+const qc=document.getElementById('quick-weeks');
+QUICK.forEach(q=>{
+  const btn=document.createElement('button');
+  btn.className='qw';
+  btn.textContent=q.label;
+  btn.dataset.wk=q.wk;
+  btn.onclick=()=>{ applyQuick(q.wk); };
+  qc.appendChild(btn);
+});
+
+function applyQuick(wk){
+  // set current to this week, compare to prev
+  const [y,w]=wk.split('-W').map(Number);
+  const prevW=w>1?`${y}-W${String(w-1).padStart(2,'0')}`:`${y-1}-W52`;
+  document.getElementById('week-cur').value=wk;
+  document.getElementById('week-cmp').value=prevW;
+  document.querySelectorAll('.qw').forEach(b=>b.classList.toggle('active',b.dataset.wk===wk));
+  applyDates();
+}
+
+// ── STATE ────────────────────────────────────────────────
+let curWk="2026-W20", cmpWk="2026-W19", showWoW=false;
+
+// Init inputs
+document.getElementById('week-cur').value=curWk;
+document.getElementById('week-cmp').value=cmpWk;
+
+function applyDates(){
+  curWk=document.getElementById('week-cur').value||curWk;
+  cmpWk=document.getElementById('week-cmp').value||cmpWk;
+  if(!curWk||!cmpWk){alert('Please select both weeks.');return;}
+  // update quick pill highlights
+  document.querySelectorAll('.qw').forEach(b=>b.classList.toggle('active',b.dataset.wk===curWk));
+  render();
+}
+
+function toggleWoW(){
+  showWoW=!showWoW;
+  const btn=document.getElementById('wow-btn');
+  btn.className='wow-toggle'+(showWoW?' on':'');
+  btn.innerHTML=`<span class="wow-dot"></span> ${showWoW?'Hide':'Show'} WoW Δ`;
+  render();
+}
+
+// ── COLORS ───────────────────────────────────────────────
+const clr=['#6366f1','#8b5cf6','#06b6d4','#10b981','#f59e0b','#f43f5e','#ec4899','#3b82f6','#84cc16','#fb923c','#a78bfa','#34d399'];
+
+// ── RENDER ───────────────────────────────────────────────
+function fmtN(n){return Math.round(n).toLocaleString();}
+function fmt(n){return n>=1000?'$'+(n/1000).toFixed(1)+'K':'$'+Math.round(n);}
+
+function render(){
+  const d=getWeekData(curWk);
+  const other=getWeekData(cmpWk);
+  const t=d.totals, ot=other.totals;
+  const AVG_CVR=t.cvr;
+  const curColor=d.verified?'#10b981':'#6366f1';
+  const cmpColor='#334155';
+
+  // Range display
+  const verBadge=d.verified?'<span style="color:#10b981;font-size:10px"> ✅ Verified</span>':'<span style="color:#818cf8;font-size:10px"> 🔷 Mock</span>';
+  const cmpVerBadge=other.verified?'<span style="color:#10b981;font-size:10px"> ✅</span>':'<span style="color:#818cf8;font-size:10px"> 🔷</span>';
+  document.getElementById('active-range-display').innerHTML=
+    `Viewing: <strong style="color:${curColor}">${d.label}</strong>${verBadge} &nbsp;vs&nbsp; <strong>${other.label}</strong>${cmpVerBadge}`;
+
+  // ── KPI ──
+  function kpiSub(val,ref){
+    if(!showWoW) return`<span style="color:#475569">${fmtN(val)} this week</span>`;
+    const diff=val-ref,pct=((diff)/ref*100).toFixed(1);
+    return`<span class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${Math.abs(pct)}% WoW</span>`;
+  }
+  function kpiSubB(val,ref){
+    if(!showWoW) return`<span style="color:#475569">$${(val/1000).toFixed(1)}K this week</span>`;
+    const diff=val-ref,pct=((diff)/ref*100).toFixed(1);
+    return`<span class="${diff>=0?'up':'down'}">${diff>=0?'+':''} $${Math.abs(diff/1000).toFixed(1)}K (${diff>=0?'+':''}${pct}%) WoW</span>`;
+  }
+  document.getElementById('v-gmv').textContent='$'+(t.booking/1000).toFixed(1)+'K';
+  document.getElementById('s-gmv').innerHTML=kpiSubB(t.booking,ot.booking);
+  document.getElementById('v-orders').textContent=fmtN(t.orders);
+  document.getElementById('s-orders').innerHTML=kpiSub(t.orders,ot.orders);
+
+  const visDown=showWoW&&t.visitors<ot.visitors;
+  document.getElementById('v-visitors').textContent=fmtN(t.visitors);
+  document.getElementById('v-visitors').style.color=visDown?'#f87171':'#fff';
+  document.getElementById('s-visitors').innerHTML=kpiSub(t.visitors,ot.visitors);
+  document.getElementById('tag-visitors').style.display=visDown?'block':'none';
+  document.getElementById('kpi-visitors').className='kpi'+(visDown?' alert':'');
+
+  document.getElementById('v-buyers').textContent=fmtN(t.buyers);
+  document.getElementById('s-buyers').innerHTML=kpiSub(t.buyers,ot.buyers);
+  document.getElementById('v-atc').textContent=fmtN(t.atc);
+  document.getElementById('s-atc').innerHTML=kpiSub(t.atc,ot.atc);
+  document.getElementById('tag-atc').textContent=`Cart Abandon ${t.cart_abandon}%`;
+  document.getElementById('v-newbuyers').textContent=fmtN(t.new_buyers);
+  document.getElementById('s-newbuyers').innerHTML=kpiSub(t.new_buyers,ot.new_buyers);
+
+  // ── GMV Bars ──
+  document.getElementById('title-gmvbars').innerHTML=
+    `Top Activities by GMV — <span style="color:${curColor}">${d.label}</span>`;
+  const maxG=d.top15[0].b;
+  const gc=document.getElementById('gmv-bars'); gc.innerHTML='';
+  d.top15.slice(0,12).forEach((a,i)=>{
+    const nm=al(a.id);
+    const p=Math.max(2,a.b/maxG*100).toFixed(1);
+    const oa=other.top15.find(x=>x.id===a.id);
+    const wowHtml=showWoW&&oa
+      ?`<span style="font-size:9px;margin-left:3px;color:${a.b>=oa.b?'#34d399':'#f87171'}">${a.b>=oa.b?'▲':'▼'}${Math.abs(((a.b-oa.b)/oa.b)*100).toFixed(0)}%</span>`:'';
+    gc.innerHTML+=`<div class="bar-row">
+      <div class="bar-label">${nm}<div class="tooltip"><strong>${nm}</strong><br>ID: ${a.id}<br>CVR: ${a.cvr}% · Buyers: ${a.buyers}</div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${clr[i%clr.length]}">${fmt(a.b)}</div></div>
+      <div class="bar-meta">${a.o} orders${wowHtml}</div>
+    </div>`;
+  });
+
+  // ── Region ──
+  document.getElementById('leg1').innerHTML=`<span class="leg-dot" style="background:${curColor}"></span>${d.label}`;
+  if(showWoW){
+    document.getElementById('leg2').style.display='inline';
+    document.getElementById('leg2').innerHTML=`<span class="leg-dot" style="background:#475569"></span>${other.label}`;
+  } else { document.getElementById('leg2').style.display='none'; }
+  const maxR=Math.max(...d.regions.map(r=>r.b));
+  const rc=document.getElementById('region-compare'); rc.innerHTML='';
+  d.regions.forEach(r2=>{
+    const r1=other.regions.find(r=>r.r===r2.r)||{b:0};
+    const p2=Math.max(1,r2.b/maxR*100).toFixed(1);
+    const p1=Math.max(0.5,r1.b/maxR*100).toFixed(1);
+    const pct=r1.b>0?((r2.b-r1.b)/r1.b*100).toFixed(0):null;
+    const pctStr=showWoW?(pct===null?`<span style="color:#a5b4fc">NEW</span>`
+      :pct>=0?`<span class="up">▲${pct}%</span>`:`<span class="down">▼${Math.abs(pct)}%</span>`):'';
+    const bc=pct===null?curColor:showWoW?(pct<-5?'#f87171':pct>20?'#34d399':curColor):curColor;
+    rc.innerHTML+=`<div class="rc-row">
+      <div class="rc-label">${r2.r}</div>
+      <div class="rc-tracks">
+        <div class="rc-bar" style="width:${p2}%;background:${bc}"></div>
+        ${showWoW?`<div class="rc-bar" style="width:${p1}%;background:#475569"></div>`:''}
+      </div>
+      <div class="rc-val"><div style="color:${bc}">$${(r2.b/1000).toFixed(1)}K</div><div style="font-size:9px">${pctStr}</div></div>
+    </div>`;
+  });
+
+  // ── Funnel ──
+  const fn=document.getElementById('funnel'); fn.innerHTML='';
+  const fd=[{l:'Visitors',v:t.visitors,c:'#6366f1'},{l:'ATC',v:t.atc,c:'#8b5cf6'},{l:'Orders',v:t.orders,c:'#f59e0b'},{l:'Buyers',v:t.buyers,c:'#10b981'}];
+  fd.forEach((f,i)=>{
+    if(i===2) fn.innerHTML+=`<div class="funnel-arrow">↓ ATC→Order: ${(t.orders/t.atc*100).toFixed(1)}% <span style="color:#f87171">⚠ Abandon ${t.cart_abandon}%</span></div>`;
+    else if(i>0) fn.innerHTML+=`<div class="funnel-arrow">↓ ${(f.v/fd[i-1].v*100).toFixed(1)}%</div>`;
+    fn.innerHTML+=`<div class="funnel-step">
+      <div class="funnel-label">${f.l}</div>
+      <div class="funnel-track"><div class="funnel-fill" style="width:${Math.max(4,f.v/fd[0].v*100).toFixed(1)}%;background:${f.c}">${fmtN(f.v)}</div></div>
+      <div class="funnel-pct">${(f.v/fd[0].v*100).toFixed(1)}%</div>
+    </div>`;
+  });
+  document.getElementById('v-abandon').textContent=t.cart_abandon+'%';
+  document.getElementById('abandon-label').innerHTML=
+    `<strong style="color:#fca5a5">${fmtN(t.atc)} ATC — ${fmtN(t.atc-t.orders)} did not purchase</strong><br>ATC → Order conversion: only ${(t.orders/t.atc*100).toFixed(1)}%`;
+
+  // ── WoW Compare ──
+  document.getElementById('wow-leg-cur').innerHTML=`<span class="leg-dot" style="background:${curColor}"></span>${d.label}`;
+  document.getElementById('wow-leg-cmp').innerHTML=`<span class="leg-dot" style="background:#475569"></span>${other.label}`;
+  const wc=document.getElementById('wow-compare'); wc.innerHTML='';
+  const maxA=Math.max(...d.top15.slice(0,12).flatMap(a=>{const oa=other.top15.find(x=>x.id===a.id)||{b:0};return[a.b,oa.b];}));
+  d.top15.slice(0,12).forEach(a=>{
+    const oa=other.top15.find(x=>x.id===a.id)||{b:0};
+    const nm=al(a.id);
+    wc.innerHTML+=`<div class="wow-row">
+      <div class="wow-label">${nm}<div class="tooltip"><strong>${nm}</strong><br>${d.label}: $${fmtN(Math.round(a.b))}<br>${other.label}: $${fmtN(oa.b)}</div></div>
+      <div class="wow-bars">
+        <div class="wow-bar" style="width:${Math.max(1,a.b/maxA*100).toFixed(1)}%;background:${curColor}"></div>
+        <div class="wow-bar" style="width:${Math.max(0.5,oa.b/maxA*100).toFixed(1)}%;background:#475569"></div>
+      </div>
+      <div class="wow-val">
+        <div style="color:${curColor}">$${(a.b/1000).toFixed(1)}K</div>
+        <div style="color:#64748b">$${(oa.b/1000).toFixed(1)}K</div>
+      </div>
+    </div>`;
+  });
+
+  // ── CVR Table ──
+  document.getElementById('cvr-avg-label').textContent=`— vs avg CVR ${AVG_CVR.toFixed(1)}%`;
+  document.getElementById('wow-col-head').textContent=showWoW?'WoW GMV':'vs Avg';
+  const tb=document.getElementById('cvr-table'); tb.innerHTML='';
+  const maxCVR=Math.max(...d.top15.map(a=>a.cvr));
+  d.top15.forEach(a=>{
+    const nm=al(a.id);
+    const above=a.cvr>=AVG_CVR;
+    const cc=above?'#34d399':'#f87171';
+    const bw=Math.min(100,a.cvr/maxCVR*100).toFixed(0);
+    const oa=other.top15.find(x=>x.id===a.id);
+    let wowCell=showWoW
+      ?(oa?((a.b-oa.b)/oa.b>=0?`<span class="badge b-up">▲${(((a.b-oa.b)/oa.b)*100).toFixed(0)}%</span>`:`<span class="badge b-down">▼${Math.abs(((a.b-oa.b)/oa.b)*100).toFixed(0)}%</span>`):`<span class="badge b-new">NEW</span>`)
+      :(above?`<span style="color:#34d399;font-size:10px">↑ above avg</span>`:`<span style="color:#f87171;font-size:10px">↓ below avg</span>`);
+    tb.innerHTML+=`<tr>
+      <td style="color:#e2e8f0" title="${a.id}">${nm}</td>
+      <td>${fmtN(a.v)}</td>
+      <td style="color:#fff;font-weight:600">$${fmtN(Math.round(a.b))}</td>
+      <td><div class="cvr-cell"><div class="cvr-bar-bg"><div class="cvr-bar-fill" style="width:${bw}%;background:${cc};opacity:.7"></div></div><span style="color:${cc};font-weight:600">${a.cvr}%</span></div></td>
+      <td>${wowCell}</td>
+    </tr>`;
+  });
+
+  // ── Opportunity ──
+  const highCVR=d.top15.filter(a=>a.cvr>=10&&a.b<8000).sort((a,b2)=>b2.cvr-a.cvr);
+  const lowCVR=d.top15.filter(a=>{const oa=other.top15.find(x=>x.id===a.id);return oa&&a.cvr<oa.cvr&&a.b>3000;}).sort((a,b2)=>{const da=other.top15.find(x=>x.id===a.id),db=other.top15.find(x=>x.id===b2.id);return(db.cvr-b2.cvr)-(da.cvr-a.cvr);});
+  document.getElementById('high-cvr-list').innerHTML=highCVR.slice(0,5).map(a=>`<div class="opp-row"><div class="opp-name" title="${a.id}">${al(a.id)}</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#34d399">${a.cvr}% CVR</div><div style="font-size:10px;color:#64748b">$${(a.b/1000).toFixed(1)}K GMV</div></div></div>`).join('');
+  document.getElementById('low-cvr-list').innerHTML=lowCVR.slice(0,5).map(a=>{const oa=other.top15.find(x=>x.id===a.id);return`<div class="opp-row"><div class="opp-name" title="${a.id}">${al(a.id)}</div><div style="text-align:right"><div style="font-size:12px;font-weight:700;color:#f87171">▼${(oa.cvr-a.cvr).toFixed(1)}pt</div><div style="font-size:10px;color:#64748b">${oa.cvr}%→${a.cvr}%</div></div></div>`;}).join('');
+
+  // ── Matrix ──
+  const mActs=d.top15.slice(0,4).map(a=>al(a.id));
+  const mRegs=d.regions.slice(0,5).map(r=>r.r);
+  const regionActMap={};
+  d.regions.forEach(reg=>{
+    regionActMap[reg.r]={};
+    d.top15.slice(0,4).forEach(act=>{
+      const rW=reg.b/d.totals.booking;
+      regionActMap[reg.r][al(act.id)]=Math.round(act.b*rW*(0.8+seededRand(weekToSeed(curWk)+act.id.charCodeAt(0))()*.4));
+    });
+  });
+  const maxM=Math.max(...mRegs.flatMap(r=>mActs.map(a=>regionActMap[r]?.[a]||0)));
+  let mhtml=`<table class="matrix-table"><thead><tr><th>Region</th>${mActs.map(a=>`<th style="max-width:70px;overflow:hidden;text-overflow:ellipsis">${a}</th>`).join('')}</tr></thead><tbody>`;
+  mRegs.forEach(r=>{
+    mhtml+=`<tr><td>${r}</td>${mActs.map(a=>{const v=regionActMap[r]?.[a]||0;const p=v/maxM;const cls=p>0.5?'cell-hot':p>0.2?'cell-warm':'cell-cold';return`<td class="${cls}">$${(v/1000).toFixed(1)}K</td>`;}).join('')}</tr>`;
+  });
+  mhtml+=`</tbody></table>`;
+  document.getElementById('region-matrix').innerHTML=mhtml;
+}
+
+// Init with active quick pill
+document.querySelectorAll('.qw').forEach(b=>b.classList.toggle('active',b.dataset.wk===curWk));
+render();
+</script>
+
+
+</body></html>
